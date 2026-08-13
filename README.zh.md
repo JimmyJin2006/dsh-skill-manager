@@ -42,6 +42,20 @@ dsh plugin --profile web add /绝对路径/dsh-skill-manager
 > ⚠️ **切勿把两种方式叠加**：同一插件同时出现在 `dsh.profile.bundles` 和手动 insert 里，同一个 loader entry id 会被挂载两次——启动直接失败，报
 > `duplicate loader entry id: ui-skill-manager`。
 
+## 故障排查
+
+### 启动报 `duplicate loader entry id: <id>`
+
+启动失败 = **同一插件被两个来源挂载**——典型：某个包既在 `dsh.profile.bundles`（来自 `dsh plugin add`），又作为手动 insert 行出现在 `cordis.patch.yml`。报错的 id 可能是任意重复的插件，不一定是刚装的那个。
+
+**修复**：去掉其中一个来源——删除 `~/.dsh/profiles/web/cordis.patch.yml` 里的手动 insert 行，或从 bundles 移除（`dsh plugin --profile web remove <pkg>`）。
+
+DSH 的 loader 把重复 id 当作致命错误。本地补丁可让它**幂等去重**（保留第一个、警告、忽略重复），从此不会再被锁在 harness 门外；见 [上游 issue](https://github.com/deepseek-ai/deepseek-harness/issues)。**每次升级 DSH 后重跑补丁脚本**（自动定位最新 loader，已打过会自动跳过）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File patch-dsh-dedupe.ps1
+```
+
 ## 结构
 
 - `lib/index.js` — host 半：扫描技能根、解析 `SKILL.md` frontmatter、提供同源 API `GET /api/skill-manager/list`。

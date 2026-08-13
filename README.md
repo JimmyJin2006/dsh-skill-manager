@@ -58,6 +58,30 @@ restart required):
 > entry id twice — boot fails with
 > `duplicate loader entry id: ui-skill-manager`.
 
+## Troubleshooting
+
+### `duplicate loader entry id: <id>` on startup
+
+Boot fails when the **same plugin is mounted from two sources** — typically a
+package that appears both in `dsh.profile.bundles` (from `dsh plugin add`)
+and as a manual insert row in `cordis.patch.yml`. The reported id may be any
+duplicated plugin, not necessarily the one you just installed.
+
+**Fix**: remove one of the two sources — delete the manual insert row from
+`~/.dsh/profiles/web/cordis.patch.yml`, or remove the package from bundles
+(`dsh plugin --profile web remove <pkg>`).
+
+The DSH loader treats a duplicate id as fatal. A local patch makes it
+idempotent (keep the first occurrence, warn, ignore the duplicate) so this
+can never lock you out of the harness again; see the
+[upstream issue](https://github.com/deepseek-ai/deepseek-harness/issues) and
+re-run this patch script after every DSH upgrade:
+
+```powershell
+# 升级 DSH 后重跑（自动定位最新 loader，已打过会跳过）
+powershell -ExecutionPolicy Bypass -File patch-dsh-dedupe.ps1
+```
+
 ## Structure
 
 - `lib/index.js` — host half: scans skill roots, parses `SKILL.md`
