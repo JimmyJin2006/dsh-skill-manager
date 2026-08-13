@@ -1,6 +1,6 @@
 {
   "name": "dsh-skill-manager",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "In-GUI skill manager for the dsh web GUI: a top-level Skills entry in Settings (movable into the Plugins section) that lists every installed skill (name, description, model/user invocation type, source root), with search. Read-only browser of the local skill catalog (user roots: $DSH_HOME/skills, ~/.agents/skills).",
   "type": "module",
   "main": "./lib/index.js",

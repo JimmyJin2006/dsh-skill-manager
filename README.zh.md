@@ -12,9 +12,15 @@ DSH（DeepSeek Harness）Web GUI 的**技能管理器**：直接在设置里浏�
 
 ## 安装
 
+**二选一，切勿两种都用。**
+
+### 方式 A — 一条命令（推荐）
+
 ```bash
 dsh plugin --profile web add dsh-skill-manager
 ```
+
+包会加入 profile 的 `dsh.profile.bundles`，其 bundle patch（`cordis.patch.yml`）在启动时自动挂载插件。**不要再**手动加 insert 行。
 
 或从本地源码安装：
 
@@ -22,7 +28,9 @@ dsh plugin --profile web add dsh-skill-manager
 dsh plugin --profile web add /绝对路径/dsh-skill-manager
 ```
 
-若包已作为依赖装进 profile（如已 `dsh plugin add`），只需在
+### 方式 B — 仅手动 patch
+
+仅当包已能被 profile 的 `node_modules` 解析（如以其他方式作为依赖装过）且**不在** `dsh.profile.bundles` 时使用。在
 `~/.dsh/profiles/web/cordis.patch.yml` 加一行 insert（配置 watcher 秒级热加载，无需重启）：
 
 ```yaml
@@ -31,7 +39,8 @@ dsh plugin --profile web add /绝对路径/dsh-skill-manager
       name: dsh-skill-manager
 ```
 
-> **不要**同时把同一插件放在 `dsh.profile.bundles` 和 patch insert 里——会重复挂载。
+> ⚠️ **切勿把两种方式叠加**：同一插件同时出现在 `dsh.profile.bundles` 和手动 insert 里，同一个 loader entry id 会被挂载两次——启动直接失败，报
+> `duplicate loader entry id: ui-skill-manager`。
 
 ## 结构
 

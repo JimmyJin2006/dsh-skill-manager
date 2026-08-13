@@ -21,9 +21,17 @@ you can move into the Plugins section with one click.
 
 ## Installation
 
+Pick **one** of the two ways below — never both.
+
+### Option A — one command (recommended)
+
 ```bash
 dsh plugin --profile web add dsh-skill-manager
 ```
+
+This adds the package to the profile's `dsh.profile.bundles`; its bundle patch
+(`cordis.patch.yml`) mounts the plugin automatically on boot. Do **not** also
+add a manual insert row for it.
 
 Or from a local checkout:
 
@@ -31,10 +39,13 @@ Or from a local checkout:
 dsh plugin --profile web add /absolute/path/to/dsh-skill-manager
 ```
 
-If your profile already lists the package as a dependency (e.g. you installed
-it with `dsh plugin add`), you only need the insert row in
-`~/.dsh/profiles/web/cordis.patch.yml` (the config watcher hot-reloads it,
-no restart required):
+### Option B — manual patch only
+
+Use this only when the package is already resolvable from the profile's
+`node_modules` (e.g. it was installed as a dependency some other way) and is
+**not** in `dsh.profile.bundles`. Add one insert row to
+`~/.dsh/profiles/web/cordis.patch.yml` (the config watcher hot-reloads it, no
+restart required):
 
 ```yaml
 - insert:
@@ -42,8 +53,10 @@ no restart required):
       name: dsh-skill-manager
 ```
 
-> Do **not** keep the same plugin both in `dsh.profile.bundles` and in a
-> patch insert row — that mounts it twice.
+> ⚠️ **Never combine the two options.** Keeping the same plugin both in
+> `dsh.profile.bundles` **and** in a manual insert row mounts the same loader
+> entry id twice — boot fails with
+> `duplicate loader entry id: ui-skill-manager`.
 
 ## Structure
 
