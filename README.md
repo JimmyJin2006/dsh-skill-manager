@@ -1,34 +1,61 @@
 # dsh-skill-manager
 
-在 DSH Web GUI 的设置 → 插件 分区新增 **「技能」标签页**，浏览本机已安装的全部技能（名称、描述、调用类型、来源与路径），支持搜索。
+A skill manager for the DeepSeek Harness (dsh) Web GUI: browse every installed
+skill right inside Settings — a top-level **Skills** entry in the sidebar that
+you can move into the Plugins section with one click.
 
-## 功能
+## Features
 
-- **设置 → 插件 → 技能**：只读列出会话目录可加载的全部技能，扫描自用户技能根（`$DSH_HOME/skills`、`~/.agents/skills`）。
-- 每张卡片显示：技能名、调用类型徽标（模型 + 用户 / 仅用户 / 仅模型）、描述；展开可见来源根与文件路径。
-- 搜索框按名称/描述过滤。
-- 只读插件：不修改任何技能文件。
+- **Settings → Skills** (top-level, default): a read-only catalog of every
+  skill the session can load, scanned from your user skill roots
+  (`$DSH_HOME/skills`, `~/.agents/skills`).
+- Each card shows the skill name, an invocation badge (**Model + user** /
+  **User-only** / **Model-only**), and its description; expand it to see the
+  source root and file path.
+- Search filters by name and description.
+- **Move the entry with one button**: "Move to the Plugins tab" removes the
+  Skills entry from the sidebar and re-creates it as a tab inside
+  Settings → Plugins; "Move back to the sidebar" reverses it. The choice is
+  persisted in `localStorage` — exactly one entry exists at any time.
+- Read-only: this plugin never writes or modifies skill files.
 
-## 安装
+## Installation
 
 ```bash
 dsh plugin --profile web add dsh-skill-manager
 ```
 
-或从本地源码安装：
+Or from a local checkout:
 
 ```bash
 dsh plugin --profile web add /absolute/path/to/dsh-skill-manager
 ```
 
-安装后重启 web profile（`dsh web`），在 设置 → 插件 中即可看到「技能」标签页。
+If your profile already lists the package as a dependency (e.g. you installed
+it with `dsh plugin add`), you only need the insert row in
+`~/.dsh/profiles/web/cordis.patch.yml` (the config watcher hot-reloads it,
+no restart required):
 
-## 结构
+```yaml
+- insert:
+    - id: ui-skill-manager
+      name: dsh-skill-manager
+```
 
-- `lib/index.js` — host 半：扫描技能根、解析 SKILL.md frontmatter，提供同源 API `GET /api/skill-manager/list`。
-- `lib/client.js` — 浏览器半：注册 `settings.plugins.tab` 槽位的「技能」标签页。
-- `cordis.patch.yml` — bundle patch，插入 `ui-skill-manager` 行。
+> Do **not** keep the same plugin both in `dsh.profile.bundles` and in a
+> patch insert row — that mounts it twice.
 
-## 许可
+## Structure
+
+- `lib/index.js` — host half: scans skill roots, parses `SKILL.md`
+  frontmatter, serves the catalog at `GET /api/skill-manager/list`
+  (same-origin fenced).
+- `lib/client.js` — browser half: registers the `settings.section` entry
+  (sidebar, order 12) and the `settings.plugins.tab` entry, and moves between
+  them at runtime through `ctx.slots.register` disposers.
+- `cordis.patch.yml` — the bundle patch that inserts the `ui-skill-manager`
+  row.
+
+## License
 
 MIT
